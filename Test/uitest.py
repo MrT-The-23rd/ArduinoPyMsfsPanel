@@ -14,9 +14,9 @@ time.sleep(2)
 headers = ["PWM", "Analog", "Digital"]
 #Pins matrix default
 pins = [
-    [False]*13,      # 12 PWM-capable pins, 2-13, 0 would be 2
+    [False]*12,      # 12 PWM-capable pins, 2-13, 0 would be 2
     [False]*16,   # 16 analog pins, 0-15
-    [False]*53   # remaining digital pins, 22-53, 0 would be 22
+    [False]*33   # remaining digital pins, 22-53, 0 would be 22
 ]
 
 
@@ -25,21 +25,26 @@ def refresh():
     for row in pins:
         label = str(headers[a])
         a = a + 1
+        values = row[1:]
         if label == "PWM":
-            values = row[1:]
+            if imgui.collapsing_header(label, flags=imgui.TREE_NODE_DEFAULT_OPEN)[0]:
+                for i, val in enumerate(values):
+                    color = (0.0, 1.0, 0.0) if val else (1.0, 0.0, 0.0)
+                    imgui.text_colored(f"{label}[{i}]: {val}", *color)
         if label == "Analog":
-            values = row[1:]
+            if imgui.collapsing_header(label, flags=imgui.TREE_NODE_DEFAULT_OPEN)[0]:
+                for i, val in enumerate(values):
+                    color = (0.0, 1.0, 0.0) if val else (1.0, 0.0, 0.0)
+                    imgui.text_colored(f"{label}[{i}]: {val}", *color)
         if label == "Digital":
-            values = row[1:]
-
-        if imgui.collapsing_header(label, flags=imgui.TREE_NODE_DEFAULT_OPEN)[0]:
-            for i, val in enumerate(values):
-                color = (0.0, 1.0, 0.0) if val else (1.0, 0.0, 0.0)
-                imgui.text_colored(f"{label}[{i}]: {val}", *color)
+            if imgui.collapsing_header(label, flags=imgui.TREE_NODE_DEFAULT_OPEN)[0]:
+                for i, val in enumerate(values):
+                    color = (0.0, 1.0, 0.0) if val else (1.0, 0.0, 0.0)
+                    imgui.text_colored(f"{label}[{i+22}]: {val}", *color)
 
 def main():
     pygame.init()
-    size = 800, 600
+    size = 200, 800
     screen = pygame.display.set_mode(size, pygame.DOUBLEBUF | pygame.OPENGL | pygame.RESIZABLE)
 
     imgui.create_context()
@@ -84,10 +89,10 @@ def main():
             elif int(ltable[0]) > 21:
                 pin = int(ltable[0])
                 if int(ltable[1]) == 0:
-                    pins[2][pin - 22] = False
+                    pins[2][pin - 21] = False
                     print(pins)
                 if int(ltable[1]) == 1:
-                    pins[2][pin - 22] = True
+                    pins[2][pin - 21] = True
                     print(pins)
             # PWM
             elif int(ltable[0]) < 14:
